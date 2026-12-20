@@ -23,7 +23,6 @@ import { Categories } from "./pages/Categories";          // Browse by dosage ca
 import { LowStock } from "./pages/LowStock";              // Low / Out of stock alerts
 import { StockAdjust } from "./pages/StockAdjust";        // Dispense & Restock (admin)
 import { NotFound } from "./pages/NotFound";
-import Landing from "./pages/Landing";
 
 const signedIn = (Page) => (props) => (
   <RequireRole>
@@ -49,10 +48,8 @@ export function App() {
           <Router>
             <Route path="/" component={Home} />
             <Route path="/login" component={Login} />
-            <Route path="/landing" component={Landing} />
 
             <Route path="/inventory" component={InventoryPage} />
-            <Route path="/admin/catalog" component={InventoryPage} />
             <Route path="/categories" component={CategoriesPage} />
             <Route path="/low-stock" component={LowStockPage} />
             <Route path="/stock" component={StockAdjustPage} />

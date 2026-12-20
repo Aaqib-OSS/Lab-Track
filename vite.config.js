@@ -12,8 +12,8 @@ export default defineConfig({
       manifest: {
         name: 'Lab Track',
         short_name: 'Lab Track',
-        description: 'Borrow laboratory equipment, even when the network is unavailable.',
-        theme_color: '#863bff',
+        description: 'Medicine and vitamin inventory tracker with offline support.',
+        theme_color: '#006B3C',
         background_color: '#ffffff',
         display: 'standalone',
         start_url: '/',

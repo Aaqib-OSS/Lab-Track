@@ -11,18 +11,8 @@ items/{itemId}                 // Bayugan City Health Office medicines & vitamin
   active (boolean)
   createdAt, updatedAt (timestamps)
 
-slips/{slipId}                 // Borrower's / request slip
-  code (string)                // short backup code
-  status (string)              // submitted | released | returned | rejected
-  createdBy (string)           // uid
-  createdAt, releasedAt, returnedAt (timestamps)
-  groupNumber (number)
-  leaderName, leaderIdNumber, leaderEmail (strings)
-  members (array of maps)      // { name, idNumber }
-  items (array of maps)        // { itemId, category, name, qtyRequested, qtyReleased, qtyReturned, remarks }
-  leaderSignature (string)     // image data
-  instructorName (string), instructorSignature (string)
-  releasedBy (string), returnNotes (string)
-
 users/{uid}
-  email (string), name (string), role (string)   // student | admin
+  email (string)
+  name (string)
+  role (string)                // student | admin
+  createdAt (timestamp)

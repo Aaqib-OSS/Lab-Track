@@ -27,20 +27,6 @@ const getTotalStock = (item) => {
   );
 };
 
-const getTotalBorrowed = (item) => {
-  let out = 0;
-  for (const { key } of MEDICINE_CATEGORIES) {
-    const entry = item.categories?.[key];
-    if (entry && typeof entry.totalQty === "number" && typeof entry.availableQty === "number") {
-      out += Math.max(0, entry.totalQty - entry.availableQty);
-    }
-  }
-  if (out === 0 && typeof item.totalQty === "number" && typeof item.availableQty === "number") {
-    out = Math.max(0, item.totalQty - item.availableQty);
-  }
-  return out;
-};
-
 const getCategoryStock = (item, key) => {
   const entry = item.categories?.[key];
   return entry && typeof entry.availableQty === "number" ? entry.availableQty : null;
@@ -306,15 +292,6 @@ export function AdminCatalog() {
         setError(`${label} quantity must be a whole number (0 or higher), or leave blank for N/A.`);
         return;
       }
-      const prev = item.categories?.[key];
-      const out =
-        prev && typeof prev.totalQty === "number" && typeof prev.availableQty === "number"
-          ? Math.max(0, prev.totalQty - prev.availableQty)
-          : 0;
-      if (raw === "" && out > 0) {
-        setError(`${label} has ${out} unit(s) currently out and cannot be set to N/A.`);
-        return;
-      }
     }
     if (!hasAtLeastOneCategory(draft.categories)) {
       setError("Enter a quantity for at least one category (Tablet, Capsule, Syrup, or Drops).");
@@ -346,11 +323,6 @@ export function AdminCatalog() {
   function handleDelete(item) {
     setError("");
     setFeedback("");
-    const out = getTotalBorrowed(item);
-    if (out > 0) {
-      setError(`Cannot delete "${item.name}" while ${out} unit(s) are currently out. Deactivate it instead.`);
-      return;
-    }
     if (!window.confirm(`Permanently delete "${item.name}" from the inventory? This cannot be undone.`)) {
       return;
     }
@@ -625,7 +597,6 @@ export function AdminCatalog() {
                 {visibleItems.map((item) => {
                   const isEditing = editingId === item.id;
                   const totalAvail = getTotalStock(item);
-                  const totalOut = getTotalBorrowed(item);
                   return (
                     <tr class={item.active === false ? "inactive" : ""} key={item.id}>
                       <td class="med-name-cell">
@@ -659,10 +630,6 @@ export function AdminCatalog() {
 
                       {MEDICINE_CATEGORIES.map(({ key, label }) => {
                         const entry = item.categories?.[key];
-                        const out =
-                          entry && typeof entry.totalQty === "number"
-                            ? Math.max(0, entry.totalQty - entry.availableQty)
-                            : 0;
                         return (
                           <td class="med-qty-cell" key={key}>
                             {isEditing ? (
@@ -684,12 +651,9 @@ export function AdminCatalog() {
                                 }
                               />
                             ) : entry ? (
-                              <>
-                                <span class={getStockLevelClass(entry.availableQty)}>
-                                  {entry.availableQty.toLocaleString()}
-                                </span>
-                                {out > 0 && <small class="qty-sub">of {entry.totalQty}</small>}
-                              </>
+                              <span class={getStockLevelClass(entry.availableQty)}>
+                                {entry.availableQty.toLocaleString()}
+                              </span>
                             ) : (
                               <span class="qty-na">N/A</span>
                             )}
@@ -699,7 +663,6 @@ export function AdminCatalog() {
 
                       <td class="med-qty-cell med-total-cell">
                         <strong class="qty-total">{totalAvail.toLocaleString()}</strong>
-                        {totalOut > 0 && <small class="qty-sub">{totalOut} out</small>}
                       </td>
 
                       {isAdmin && (

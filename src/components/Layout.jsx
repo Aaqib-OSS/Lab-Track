@@ -21,10 +21,7 @@ export function Layout({ children }) {
   const { user, role } = useCurrentUser();
   const { path } = useLocation();
   const nav = role === "admin" ? adminNav : userNav;
-  const isActive = (href) =>
-    href === "/inventory"
-      ? path === "/inventory" || path === "/admin/catalog"
-      : path.startsWith(href);
+  const isActive = (href) => path.startsWith(href);
 
   if (path === "/login") return <>{children}</>; 
   
