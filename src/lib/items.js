@@ -1,5 +1,5 @@
 import {
-  collection, doc, addDoc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp,
+  collection, doc, addDoc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp, increment,
 } from "firebase/firestore";
 import { db } from "../firebase";
 
@@ -101,6 +101,17 @@ export function setItemActive(id, active) {
 // Permanently remove a medicine from the inventory catalog.
 export function deleteItem(id) {
   return deleteDoc(doc(db, "items", id));
+}
+
+// Atomically dispense (negative delta) or restock (positive delta) a medicine category.
+export function adjustCategoryStock(itemId, category, delta) {
+  return updateDoc(doc(db, "items", itemId), {
+    [`categories.${category}.availableQty`]: increment(delta),
+    [`categories.${category}.totalQty`]: increment(delta),
+    availableQty: increment(delta),
+    totalQty: increment(delta),
+    updatedAt: serverTimestamp(),
+  });
 }
 
 // Manually edit a medicine's name, detailed description, and per-category quantities.

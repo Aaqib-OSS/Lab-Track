@@ -440,6 +440,79 @@ body {
 
 .action-stack { display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
 .btn-link-danger { color: var(--color-danger); }
+
+/* ---------- Categories, Low Stock & Dispense/Restock ---------- */
+.category-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+@media (min-width: 640px) {
+  .category-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.category-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+.category-tab:hover { border-color: var(--color-primary); }
+.category-tab.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+.category-tab span { font-size: var(--font-size-sm); opacity: 0.9; }
+.category-tab small { font-size: 0.75rem; opacity: 0.8; }
+
+.category-med-card,
+.low-stock-card {
+  justify-content: space-between;
+  align-items: center;
+}
+.category-med-stock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.category-med-stock small { color: var(--color-text-muted); font-size: 0.75rem; }
+
+.mode-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.mode-btn {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+.mode-btn.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+.stock-selected-desc { margin: calc(var(--space-2) * -1) 0 var(--space-4); }
 .category-inputs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

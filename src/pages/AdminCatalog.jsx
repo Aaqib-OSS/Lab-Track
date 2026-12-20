@@ -7,6 +7,7 @@ import {
   setItemActive,
   deleteItem,
 } from "../lib/items";
+import { useCurrentUser } from "../lib/currentUser";
 
 const emptyCategoryInputs = () =>
   Object.fromEntries(MEDICINE_CATEGORIES.map(({ key }) => [key, ""]));
@@ -63,6 +64,8 @@ const SORT_OPTIONS = [
 ];
 
 export function AdminCatalog() {
+  const { role } = useCurrentUser();
+  const isAdmin = role === "admin";
   const [items, setItems] = useState([]); // live medicine list from Firestore
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -321,17 +324,19 @@ export function AdminCatalog() {
           <h2>Medicine &amp; Vitamin Inventory</h2>
           <p class="catalog-subtitle">Bayugan City Health Office stock overview</p>
         </div>
-        <button
-          type="button"
-          class="btn"
-          onClick={() => {
-            setShowAddForm((v) => !v);
-            setError("");
-            setFeedback("");
-          }}
-        >
-          {showAddForm ? "Close Form" : "+ Add Medicine"}
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            class="btn"
+            onClick={() => {
+              setShowAddForm((v) => !v);
+              setError("");
+              setFeedback("");
+            }}
+          >
+            {showAddForm ? "Close Form" : "+ Add Medicine"}
+          </button>
+        )}
       </div>
 
       {/* Summary metrics */}
@@ -472,9 +477,11 @@ export function AdminCatalog() {
       {!loading && items.length === 0 && (
         <div class="empty-state">
           <p>No medicines in the inventory yet.</p>
-          <button type="button" class="btn" onClick={() => setShowAddForm(true)}>
-            + Add your first medicine
-          </button>
+          {isAdmin && (
+            <button type="button" class="btn" onClick={() => setShowAddForm(true)}>
+              + Add your first medicine
+            </button>
+          )}
         </div>
       )}
 
@@ -533,7 +540,7 @@ export function AdminCatalog() {
                       Total {sortIndicator("stock")}
                     </button>
                   </th>
-                  <th>Actions</th>
+                  {isAdmin && <th>Actions</th>}
                 </tr>
               </thead>
               <tbody>
@@ -617,24 +624,26 @@ export function AdminCatalog() {
                         {totalOut > 0 && <small class="qty-sub">{totalOut} out</small>}
                       </td>
 
-                      <td class="med-actions-cell">
-                        {isEditing ? (
-                          <div class="action-stack">
-                            <button class="btn btn-sm" onClick={() => saveEdit(item)}>Save</button>
-                            <button class="btn-link" onClick={() => setEditingId(null)}>Cancel</button>
-                          </div>
-                        ) : (
-                          <div class="action-stack">
-                            <button class="btn-link" onClick={() => startEdit(item)}>Edit</button>
-                            <button class="btn-link" onClick={() => toggleActive(item)}>
-                              {item.active === false ? "Activate" : "Deactivate"}
-                            </button>
-                            <button class="btn-link btn-link-danger" onClick={() => handleDelete(item)}>
-                              Delete
-                            </button>
-                          </div>
-                        )}
-                      </td>
+                      {isAdmin && (
+                        <td class="med-actions-cell">
+                          {isEditing ? (
+                            <div class="action-stack">
+                              <button class="btn btn-sm" onClick={() => saveEdit(item)}>Save</button>
+                              <button class="btn-link" onClick={() => setEditingId(null)}>Cancel</button>
+                            </div>
+                          ) : (
+                            <div class="action-stack">
+                              <button class="btn-link" onClick={() => startEdit(item)}>Edit</button>
+                              <button class="btn-link" onClick={() => toggleActive(item)}>
+                                {item.active === false ? "Activate" : "Deactivate"}
+                              </button>
+                              <button class="btn-link btn-link-danger" onClick={() => handleDelete(item)}>
+                                Delete
+                              </button>
+                            </div>
+                          )}
+                        </td>
+                      )}
                     </tr>
                   );
                 })}

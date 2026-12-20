@@ -9,7 +9,7 @@ export function Home() {
 
   useEffect(() => {
     if (loading) return;
-    route(!user ? "/login" : role === "admin" ? "/admin" : "/borrow");
+    route(!user ? "/login" : "/inventory");
   }, [loading, user, role]);
 
   return <p>Loading...</p>;
