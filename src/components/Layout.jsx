@@ -4,23 +4,27 @@ import { logout } from "../lib/auth";
 import { useState } from "preact/hooks";
 
 
-const studentNav = [
-  { href: "/borrow", label: "Borrow" },
-  { href: "/slips", label: "My slips" },
+const userNav = [
+  { href: "/inventory", label: "Inventory" },
+  { href: "/categories", label: "Categories" },
+  { href: "/low-stock", label: "Low Stock" },
 ];
 const adminNav = [
-  { href: "/admin", label: "Slips" },
-  { href: "/admin/out", label: "Out now" },
-  { href: "/admin/catalog", label: "Inventory" },
-  { href: "/borrow", label: "Borrow" },
+  { href: "/inventory", label: "Inventory" },
+  { href: "/categories", label: "Categories" },
+  { href: "/low-stock", label: "Low Stock" },
+  { href: "/stock", label: "Dispense / Restock" },
 ];
 
 export function Layout({ children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, role } = useCurrentUser();
   const { path } = useLocation();
-  const nav = role === "admin" ? adminNav : studentNav;
-  const isActive = (href) => (href === "/admin" ? path === href : path.startsWith(href));
+  const nav = role === "admin" ? adminNav : userNav;
+  const isActive = (href) =>
+    href === "/inventory"
+      ? path === "/inventory" || path === "/admin/catalog"
+      : path.startsWith(href);
 
   if (path === "/login") return <>{children}</>; 
   

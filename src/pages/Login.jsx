@@ -21,7 +21,7 @@ export default function Login() {
 
     useEffect(() => {
         if (userLoading || !user) return;
-        route(role === "admin" ? "/admin" : "/borrow");
+        route("/inventory");
     }, [user, role, userLoading, route]);
 
     const toggleMode = () => {
