@@ -1,5 +1,5 @@
 import {
-  collection, doc, addDoc, updateDoc, query, where, onSnapshot, serverTimestamp,
+  collection, doc, addDoc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp,
 } from "firebase/firestore";
 import { db } from "../firebase";
 
@@ -96,6 +96,11 @@ export function setItemActive(id, active) {
     active,
     updatedAt: serverTimestamp(),
   });
+}
+
+// Permanently remove a medicine from the inventory catalog.
+export function deleteItem(id) {
+  return deleteDoc(doc(db, "items", id));
 }
 
 // Manually edit a medicine's name, detailed description, and per-category quantities.
