@@ -31,25 +31,33 @@ export function Layout({ children }) {
   return (
     <div class="layout">
       <header class="layout-header">
-        <button class="hamburger" onClick={() => setMenuOpen(true)}>
-          ☰
-        </button>
-        <strong>Lab Track</strong>
-        <nav class="top-nav">
-          {nav.map((n) => (
-            <a key={n.href} href={n.href} class={isActive(n.href) ? "active" : ""}>
-              {n.label}
-            </a>
-          ))}
-        </nav>
         {user && (
+          <button class="hamburger" onClick={() => setMenuOpen(true)}>
+            ☰
+          </button>
+        )}
+        <strong>Lab Track</strong>
+        {user && (
+          <nav class="top-nav">
+            {nav.map((n) => (
+              <a key={n.href} href={n.href} class={isActive(n.href) ? "active" : ""}>
+                {n.label}
+              </a>
+            ))}
+          </nav>
+        )}
+        {user ? (
           <button class="btn-link" onClick={logout}>
             Sign out
           </button>
+        ) : (
+          <a class="btn-link" href="/login">
+            Sign in
+          </a>
         )}
       </header>
 
-      {menuOpen && (
+      {user && menuOpen && (
         <>
           <div
             class="drawer-backdrop"
