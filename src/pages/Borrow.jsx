@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { useLocation } from "preact-iso";
-import { watchItems } from "../lib/items";
+import { MEDICINE_CATEGORIES, getCategoryLabel, watchItems } from "../lib/items";
 import { createSlip } from "../lib/slips";
 import { useCurrentUser } from "../lib/currentUser";
 import { ItemRow } from "../components/ItemRow";
@@ -24,7 +24,7 @@ export function Borrow() {
   const [catalogFromCache, setCatalogFromCache] = useState(false);
   const offline = !isOnline || catalogFromCache;
   const [search, setSearch] = useState("");
-  const [qty, setQty] = useState({}); // { itemId: number }
+  const [qty, setQty] = useState({}); // { `${itemId}:${category}`: number }
   const [details, setDetails] = useState(emptyDetails);
   const [members, setMembers] = useState([{ name: "", idNumber: "" }]);
   const [error, setError] = useState("");
@@ -52,14 +52,59 @@ export function Borrow() {
     );
   }, []);
 
-  const selected = useMemo(() => items.filter((i) => (qty[i.id] || 0) > 0), [items, qty]);
-  const totalUnits = selected.reduce((sum, i) => sum + qty[i.id], 0);
-  const visible = items.filter((i) => i.name.toLowerCase().includes(search.toLowerCase()));
+  const selected = useMemo(() => {
+    const list = [];
+    for (const item of items) {
+      const hasCategories =
+        item.categories &&
+        MEDICINE_CATEGORIES.some(({ key }) => item.categories[key] !== null && item.categories[key] !== undefined);
+      if (hasCategories) {
+        for (const { key, label } of MEDICINE_CATEGORIES) {
+          if (!item.categories[key]) continue;
+          const mapKey = `${item.id}:${key}`;
+          const count = qty[mapKey] || 0;
+          if (count > 0) {
+            list.push({
+              key: mapKey,
+              itemId: item.id,
+              category: key,
+              categoryLabel: label,
+              name: item.name,
+              qtyRequested: count,
+            });
+          }
+        }
+      } else {
+        const mapKey = `${item.id}:`;
+        const count = qty[mapKey] || 0;
+        if (count > 0) {
+          list.push({
+            key: mapKey,
+            itemId: item.id,
+            category: null,
+            categoryLabel: "",
+            name: item.name,
+            qtyRequested: count,
+          });
+        }
+      }
+    }
+    return list;
+  }, [items, qty]);
 
-  function setQuantity(item, value) {
-    const maxQty = offline ? item.totalQty : item.availableQty;
+  const totalUnits = selected.reduce((sum, s) => sum + s.qtyRequested, 0);
+  const visible = items.filter((i) => {
+    const q = search.toLowerCase();
+    return (
+      (i.name || "").toLowerCase().includes(q) ||
+      (i.description || "").toLowerCase().includes(q)
+    );
+  });
+
+  function setQuantity(item, category, maxQty, value) {
     const n = Math.max(0, Math.min(maxQty, Math.floor(Number(value)) || 0));
-    setQty((q) => ({ ...q, [item.id]: n }));
+    const mapKey = `${item.id}:${category || ""}`;
+    setQty((q) => ({ ...q, [mapKey]: n }));
   }
 
   // Shortcut so each input is one line: <input {...field("leaderName")} />
@@ -103,10 +148,11 @@ export function Borrow() {
       members: members
         .filter((m) => m.name.trim())
         .map((m) => ({ name: m.name.trim(), idNumber: m.idNumber.trim() })),
-      items: selected.map((i) => ({
-        itemId: i.id,
-        name: i.name,
-        qtyRequested: qty[i.id],
+      items: selected.map((s) => ({
+        itemId: s.itemId,
+        ...(s.category ? { category: s.category } : {}),
+        name: s.name,
+        qtyRequested: s.qtyRequested,
         qtyReleased: 0,
         qtyReturned: 0,
         remarks: "",
@@ -126,26 +172,26 @@ export function Borrow() {
   if (step === "items") {
     return (
       <div class="borrow">
-        <h2>Pick equipment</h2>
+        <h2>Pick medicines &amp; items</h2>
         <InstallAppButton />
         {offline && (
           <div class="notice offline-notice" role="status">
             <strong>Offline catalog</strong>
-            <p>You are viewing the last catalog saved on this device. You can still prepare a borrow request; item availability will be confirmed by the lab admin when it syncs.</p>
+            <p>You are viewing the last catalog saved on this device. You can still prepare a request; item availability will be confirmed by the admin when it syncs.</p>
           </div>
         )}
-        <input class="search" placeholder="Search items" value={search}
+        <input class="search" placeholder="Search medicines or descriptions" value={search}
           onInput={(e) => setSearch(e.currentTarget.value)} />
 
         {loading && <p>Loading...</p>}
         {!loading && items.length === 0 && (
-          <p>{offline ? "No saved catalog is available yet. Connect to the internet once to download the equipment list." : "No equipment is listed yet."}</p>
+          <p>{offline ? "No saved catalog is available yet. Connect to the internet once to download the inventory list." : "No medicines or items are listed yet."}</p>
         )}
 
         <ul class="item-list">
           {visible.map((item) => (
-            <ItemRow key={item.id} item={item} qty={qty[item.id] || 0}
-              onChange={(v) => setQuantity(item, v)} offline={offline} />
+            <ItemRow key={item.id} item={item} qtyMap={qty}
+              onChange={(category, maxQty, v) => setQuantity(item, category, maxQty, v)} offline={offline} />
           ))}
         </ul>
 
@@ -213,8 +259,11 @@ export function Borrow() {
 
       <h3>Items</h3>
       <ul class="review-list">
-        {selected.map((i) => (
-          <li key={i.id}>{qty[i.id]} × {i.name}</li>
+        {selected.map((s) => (
+          <li key={s.key}>
+            {s.qtyRequested} × {s.name}
+            {s.category ? ` (${getCategoryLabel(s.category)})` : ""}
+          </li>
         ))}
       </ul>
 

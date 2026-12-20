@@ -68,8 +68,38 @@ export async function findSlipByCode(code) {
   return { id: d.id, ...d.data() };
 }
 
+// Build per-item Firestore stock updates, supporting both per-category medicine
+// stock (categories.<category>.availableQty) and overall availableQty.
+function applyStockDeltas(batch, items, getDelta) {
+  const perItem = new Map();
+  for (const it of items) {
+    const delta = getDelta(it);
+    if (!delta) continue;
+    let entry = perItem.get(it.itemId);
+    if (!entry) {
+      entry = { total: 0, byCategory: {} };
+      perItem.set(it.itemId, entry);
+    }
+    entry.total += delta;
+    if (it.category) {
+      entry.byCategory[it.category] = (entry.byCategory[it.category] || 0) + delta;
+    }
+  }
+
+  for (const [itemId, { total, byCategory }] of perItem.entries()) {
+    const updates = {
+      availableQty: increment(total),
+      updatedAt: serverTimestamp(),
+    };
+    for (const [cat, catDelta] of Object.entries(byCategory)) {
+      updates[`categories.${cat}.availableQty`] = increment(catDelta);
+    }
+    batch.update(doc(db, "items", itemId), updates);
+  }
+}
+
 // Admin: hand over items. `items` = the slip's items with qtyReleased filled in.
-// A batch with increment() updates stock safely, even offline.
+// A batch with increment() updates per-category and total stock safely, even offline.
 export function releaseSlip(slipId, items, releasedBy) {
   const batch = writeBatch(db);
   batch.update(doc(db, "slips", slipId), {
@@ -78,11 +108,7 @@ export function releaseSlip(slipId, items, releasedBy) {
     releasedBy,
     releasedAt: serverTimestamp(),
   });
-  for (const it of items) {
-    if (it.qtyReleased > 0) {
-      batch.update(doc(db, "items", it.itemId), { availableQty: increment(-it.qtyReleased) });
-    }
-  }
+  applyStockDeltas(batch, items, (it) => (it.qtyReleased > 0 ? -it.qtyReleased : 0));
   return batch.commit();
 }
 
@@ -95,11 +121,7 @@ export function completeReturn(slipId, items, returnNotes = "") {
     returnNotes,
     returnedAt: serverTimestamp(),
   });
-  for (const it of items) {
-    if (it.qtyReturned > 0) {
-      batch.update(doc(db, "items", it.itemId), { availableQty: increment(it.qtyReturned) });
-    }
-  }
+  applyStockDeltas(batch, items, (it) => (it.qtyReturned > 0 ? it.qtyReturned : 0));
   return batch.commit();
 }
 

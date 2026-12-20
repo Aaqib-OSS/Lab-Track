@@ -1,13 +1,17 @@
 import { StatusBadge } from "./StatusBadge";
 import { formatDate } from "../lib/format";
+import { getCategoryLabel } from "../lib/items";
 import "../styles/Slips.css";
 
 export function SlipCard({ slip, href }) {
   const released = slip.status === "released";
 
-  // "5 × Beaker, 2 × Pipette". For slips that are out, show what was actually released.
+  // "5 × Amoxicillin (Capsule), 2 × Paracetamol (Syrup)". For slips that are out, show what was actually released.
   const summary = (slip.items ?? [])
-    .map((i) => ({ name: i.name, qty: released ? i.qtyReleased : i.qtyRequested }))
+    .map((i) => ({
+      name: i.category ? `${i.name} (${getCategoryLabel(i.category)})` : i.name,
+      qty: released ? i.qtyReleased : i.qtyRequested,
+    }))
     .filter((i) => i.qty > 0)
     .map((i) => `${i.qty} × ${i.name}`)
     .join(", ");
