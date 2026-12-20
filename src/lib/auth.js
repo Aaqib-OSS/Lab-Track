@@ -4,26 +4,46 @@ import {
   getRedirectResult,
   signOut,
   onAuthStateChanged,
+  signInWithPopup,
+  createUserWithEmailAndPassword,
+  updateProfile,
 } from "firebase/auth";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../firebase";
 
 const provider = new GoogleAuthProvider();
+const useRedirectLogin = !import.meta.env.DEV;
 
-// Sends the whole tab to Google. The page leaves, so nothing after this line runs.
-export function loginWithGoogle() {
-  return signInWithRedirect(auth, provider);
+// Local dev is flaky with redirect auth on localhost, so use popup there.
+// Production keeps the nicer redirect flow without a popup.
+export async function loginWithGoogle() {
+  if (useRedirectLogin) return signInWithRedirect(auth, provider);
+  const result = await signInWithPopup(auth, provider);
+  if (result?.user) {
+    await ensureProfile(result.user);
+  }
+  return result;
+}
+
+export async function signUpWithEmail(email, password, name) {
+  const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  const trimmedName = name?.trim() || "";
+  if (trimmedName) {
+    await updateProfile(result.user, { displayName: trimmedName });
+  }
+  await ensureProfile(result.user, trimmedName);
+  return result.user;
 }
 
 // First login only: create the users/{uid} profile. Never makes login "fail".
-async function ensureProfile(user) {
+async function ensureProfile(user, nameOverride = "") {
   try {
     const profileRef = doc(db, "users", user.uid);
     const snap = await getDoc(profileRef);
     if (!snap.exists()) {
       await setDoc(profileRef, {
         email: user.email,
-        name: user.displayName,
+        name: nameOverride || user.displayName || "",
         role: "student", // the rules require exactly this on creation
         createdAt: serverTimestamp(),
       });
