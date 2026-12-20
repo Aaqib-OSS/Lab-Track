@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { watchSlip, releaseSlip, completeReturn, rejectSlip } from "../lib/slips";
-import { watchItems } from "../lib/items";
+import { watchItems, getCategoryLabel } from "../lib/items";
 import { useCurrentUser } from "../lib/currentUser";
 import { QtyStepper } from "../components/QtyStepper";
 import { StatusBadge } from "../components/StatusBadge";
@@ -25,11 +25,21 @@ export function AdminSlipDetail({ params }) {
   // When the status changes (release -> returned...), unlock the buttons again.
   useEffect(() => { setBusy(false); setError(""); }, [slip?.status]);
 
-  // itemId -> how many are on the shelf right now
-  const stock = useMemo(
-    () => Object.fromEntries(items.map((i) => [i.id, i.availableQty])),
+  // Map of itemId -> full item doc, so we can check per-category or flat stock
+  const itemById = useMemo(
+    () => Object.fromEntries(items.map((i) => [i.id, i])),
     [items]
   );
+
+  const lineKey = (l) => `${l.itemId}:${l.category || ""}`;
+  const getLineStock = (l) => {
+    const item = itemById[l.itemId];
+    if (!item) return undefined;
+    if (l.category && item.categories?.[l.category]) {
+      return item.categories[l.category].availableQty;
+    }
+    return item.availableQty;
+  };
 
   if (slip === undefined) return <p>Loading...</p>;
   if (slip === null) return <p>Slip not found. <a href="/admin">Back to slips</a></p>;
@@ -38,9 +48,9 @@ export function AdminSlipDetail({ params }) {
   const adminName = profile?.name || user?.email || "Admin";
 
   // Defaults: release as much as was asked for and is in stock; expect everything back.
-  const maxRelease = (l) => Math.min(l.qtyRequested, stock[l.itemId] ?? 0);
-  const releaseValue = (l) => releaseQty[l.itemId] ?? maxRelease(l);
-  const returnValue = (l) => returnQty[l.itemId] ?? l.qtyReleased;
+  const maxRelease = (l) => Math.min(l.qtyRequested, getLineStock(l) ?? 0);
+  const releaseValue = (l) => releaseQty[lineKey(l)] ?? maxRelease(l);
+  const returnValue = (l) => returnQty[lineKey(l)] ?? l.qtyReleased;
 
   function handleRelease() {
     const released = lines.map((l) => ({ ...l, qtyReleased: clamp(releaseValue(l), maxRelease(l)) }));
@@ -103,34 +113,41 @@ export function AdminSlipDetail({ params }) {
       {slip.pendingSync && <p class="notice">Saved on this device. It will sync when there is signal.</p>}
 
       <h3>Items</h3>
-      {lines.map((l) => (
-        <div class="slip-line" key={l.itemId}>
-          <div>
-            <strong>{l.name}</strong>
-            {status === "submitted" && (
-              <small>Requested {l.qtyRequested} · {stock[l.itemId] ?? "?"} in stock</small>
-            )}
-            {status === "released" && <small>Released {l.qtyReleased}</small>}
-            {status === "returned" && <small>Released {l.qtyReleased} · returned {l.qtyReturned}</small>}
-            {status === "rejected" && <small>Requested {l.qtyRequested}</small>}
-          </div>
+      {lines.map((l) => {
+        const k = lineKey(l);
+        const inStock = getLineStock(l);
+        return (
+          <div class="slip-line" key={k}>
+            <div>
+              <strong>
+                {l.name}
+                {l.category ? ` (${getCategoryLabel(l.category)})` : ""}
+              </strong>
+              {status === "submitted" && (
+                <small>Requested {l.qtyRequested} · {inStock ?? "?"} in stock</small>
+              )}
+              {status === "released" && <small>Released {l.qtyReleased}</small>}
+              {status === "returned" && <small>Released {l.qtyReleased} · returned {l.qtyReturned}</small>}
+              {status === "rejected" && <small>Requested {l.qtyRequested}</small>}
+            </div>
 
-          {status === "submitted" && (
-            <QtyStepper
-              value={releaseValue(l)}
-              max={maxRelease(l)}
-              onChange={(v) => setReleaseQty((q) => ({ ...q, [l.itemId]: clamp(v, maxRelease(l)) }))}
-            />
-          )}
-          {status === "released" && (
-            <QtyStepper
-              value={returnValue(l)}
-              max={l.qtyReleased}
-              onChange={(v) => setReturnQty((q) => ({ ...q, [l.itemId]: clamp(v, l.qtyReleased) }))}
-            />
-          )}
-        </div>
-      ))}
+            {status === "submitted" && (
+              <QtyStepper
+                value={releaseValue(l)}
+                max={maxRelease(l)}
+                onChange={(v) => setReleaseQty((q) => ({ ...q, [k]: clamp(v, maxRelease(l)) }))}
+              />
+            )}
+            {status === "released" && (
+              <QtyStepper
+                value={returnValue(l)}
+                max={l.qtyReleased}
+                onChange={(v) => setReturnQty((q) => ({ ...q, [k]: clamp(v, l.qtyReleased) }))}
+              />
+            )}
+          </div>
+        );
+      })}
 
       {(status === "submitted" || status === "released") && (
         <label>

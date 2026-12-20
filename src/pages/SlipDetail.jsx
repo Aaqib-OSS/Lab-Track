@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import QRCode from "qrcode";
 import { watchSlip } from "../lib/slips";
+import { getCategoryLabel } from "../lib/items";
 import "../styles/Slips.css";
 
 export function SlipDetail({ params }) {
@@ -38,8 +39,9 @@ export function SlipDetail({ params }) {
       <h3>Items</h3>
       <ul class="review-list">
         {slip.items.map((i) => (
-          <li key={i.itemId}>
+          <li key={`${i.itemId}:${i.category || ""}`}>
             {i.qtyRequested} × {i.name}
+            {i.category ? ` (${getCategoryLabel(i.category)})` : ""}
             {slip.status !== "submitted" && ` (released ${i.qtyReleased}, returned ${i.qtyReturned})`}
           </li>
         ))}
