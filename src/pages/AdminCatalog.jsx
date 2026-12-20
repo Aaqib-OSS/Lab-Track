@@ -39,14 +39,13 @@ const getStockLevelClass = (qty) => {
 };
 
 const SORT_OPTIONS = [
-  { value: "name:asc", label: "Alphabetical (A → Z)" },
-  { value: "name:desc", label: "Alphabetical (Z → A)" },
-  { value: "stock:desc", label: "Total Stock (High → Low)" },
-  { value: "stock:asc", label: "Total Stock (Low → High)" },
-  ...MEDICINE_CATEGORIES.flatMap(({ key, label }) => [
-    { value: `cat-${key}:desc`, label: `${label} Stock (High → Low)` },
-    { value: `cat-${key}:asc`, label: `${label} Stock (Low → High)` },
-  ]),
+  { value: "name", label: "Alphabetical", defaultDir: "asc" },
+  { value: "stock", label: "Total Stock", defaultDir: "desc" },
+  ...MEDICINE_CATEGORIES.map(({ key, label }) => ({
+    value: `cat-${key}`,
+    label: `${label} Stock`,
+    defaultDir: "desc",
+  })),
 ];
 
 export function AdminCatalog() {
@@ -470,8 +469,12 @@ export function AdminCatalog() {
           <div class="sort-group">
             <select
               aria-label="Sort inventory"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.currentTarget.value)}
+              value={sortField}
+              onChange={(e) => {
+                const field = e.currentTarget.value;
+                const opt = SORT_OPTIONS.find((o) => o.value === field);
+                setSortBy(`${field}:${opt?.defaultDir || "desc"}`);
+              }}
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
