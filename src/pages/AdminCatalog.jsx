@@ -113,8 +113,56 @@ export function AdminCatalog() {
   }
 
   function sortIndicator(field) {
-    if (sortField !== field) return <span class="sort-arrow muted">⇅</span>;
-    return <span class="sort-arrow active">{sortDir === "asc" ? "▲" : "▼"}</span>;
+    if (sortField !== field) {
+      return (
+        <span class="sort-arrow muted" aria-hidden="true">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m7 15 5 5 5-5" />
+            <path d="m7 9 5-5 5 5" />
+          </svg>
+        </span>
+      );
+    }
+    return (
+      <span class="sort-arrow active" aria-hidden="true">
+        {sortDir === "asc" ? (
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m18 15-6-6-6 6" />
+          </svg>
+        ) : (
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        )}
+      </span>
+    );
   }
 
   // Summary counts across entire inventory
@@ -464,7 +512,37 @@ export function AdminCatalog() {
               title={`Reverse sort order (currently ${sortDir === "asc" ? "ascending" : "descending"})`}
               aria-label="Reverse sort order"
             >
-              {sortDir === "asc" ? "↑" : "↓"}
+              {sortDir === "asc" ? (
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m5 12 7-7 7 7" />
+                  <path d="M12 19V5" />
+                </svg>
+              ) : (
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14" />
+                  <path d="m19 12-7 7-7-7" />
+                </svg>
+              )}
             </button>
           </div>
         </div>

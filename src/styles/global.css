@@ -360,14 +360,15 @@ body {
 }
 .sort-group select { flex: 1; }
 .btn-sort-flip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 44px;
   min-height: 44px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   color: var(--color-primary-dark);
-  font-size: 1.1rem;
-  font-weight: var(--font-weight-bold);
   cursor: pointer;
 }
 .btn-sort-flip:hover { background: var(--color-surface-muted); }
@@ -418,8 +419,12 @@ body {
 }
 .th-sort-center { justify-content: center; width: 100%; }
 .th-sort-btn:hover { color: var(--color-primary); }
-.sort-arrow { font-size: 0.75rem; }
-.sort-arrow.muted { opacity: 0.4; }
+.sort-arrow {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.sort-arrow.muted { opacity: 0.45; }
 .sort-arrow.active { color: var(--color-primary); }
 
 .stock-badge {
