@@ -54,7 +54,7 @@ body {
 .layout-main {
   flex: 1;
   width: 100%;
-  max-width: 760px;
+  max-width: 1040px;
   margin: 0 auto;
   padding: var(--page-padding);
   padding-bottom: var(--space-12);
@@ -303,6 +303,143 @@ body {
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
 }
+.medicine-form h3 { margin-top: 0; margin-bottom: var(--space-3); }
+.form-actions { display: flex; align-items: center; gap: var(--space-3); }
+
+.catalog-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.catalog-header h2 { margin-bottom: 2px; }
+.catalog-subtitle { margin: 0; color: var(--color-text-muted); font-size: var(--font-size-sm); }
+
+.inventory-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+.stat-card-warn { border-left: 4px solid #d97706; }
+.stat-label { font-size: 0.75rem; font-weight: var(--font-weight-semibold); text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-muted); }
+.stat-value { font-size: 1.5rem; line-height: 1.2; color: var(--color-primary-dark); margin: 2px 0; }
+.stat-card small { color: var(--color-text-muted); font-size: 0.75rem; }
+
+.inventory-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.toolbar-search input { margin-top: 0; }
+.toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.toolbar-controls select {
+  flex: 1 1 160px;
+  margin-top: 0;
+}
+.sort-group {
+  display: flex;
+  flex: 1 1 220px;
+  gap: var(--space-1);
+}
+.sort-group select { flex: 1; }
+.btn-sort-flip {
+  min-width: 44px;
+  min-height: 44px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-primary-dark);
+  font-size: 1.1rem;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+.btn-sort-flip:hover { background: var(--color-surface-muted); }
+
+@media (min-width: 768px) {
+  .inventory-toolbar {
+    flex-direction: row;
+    align-items: center;
+  }
+  .toolbar-search { flex: 1 1 260px; }
+  .toolbar-controls { flex: 2 1 auto; flex-wrap: nowrap; }
+}
+
+.feedback-msg {
+  margin: var(--space-2) 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+}
+.results-meta {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.empty-state {
+  padding: var(--space-6);
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+}
+
+.th-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+.th-sort-center { justify-content: center; width: 100%; }
+.th-sort-btn:hover { color: var(--color-primary); }
+.sort-arrow { font-size: 0.75rem; }
+.sort-arrow.muted { opacity: 0.4; }
+.sort-arrow.active { color: var(--color-primary); }
+
+.stock-badge {
+  display: inline-block;
+  min-width: 44px;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.stock-ok { background: #ecfdf5; color: #065f46; }
+.stock-low { background: #fffbeb; color: #b45309; }
+.stock-out { background: #fef2f2; color: #b91c1c; }
+
+.med-name-line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); }
+.med-total-cell { background: rgb(0 0 0 / 1.5%); }
+.qty-total { font-variant-numeric: tabular-nums; color: var(--color-primary-dark); }
+
+.action-stack { display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
+.btn-link-danger { color: var(--color-danger); }
 .category-inputs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
