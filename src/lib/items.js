@@ -12,16 +12,8 @@ export const MEDICINE_CATEGORIES = [
   { key: "drops", label: "Drops" },
 ];
 
-export const CATEGORY_LABELS = Object.fromEntries(
-  MEDICINE_CATEGORIES.map(({ key, label }) => [key, label])
-);
-
-export function getCategoryLabel(key) {
-  return CATEGORY_LABELS[key] || key || "";
-}
-
 // Compute overall totals across all non-N/A categories.
-export function summarizeCategories(categories = {}) {
+function summarizeCategories(categories = {}) {
   let totalQty = 0;
   let availableQty = 0;
   for (const { key } of MEDICINE_CATEGORIES) {
@@ -36,7 +28,7 @@ export function summarizeCategories(categories = {}) {
 
 // Normalize raw form input ({ tablet: "", capsule: "400", ... }) into Firestore map.
 // Blank / null / undefined means N/A (stored as null).
-export function buildCategoriesFromInput(rawCategories = {}, existingCategories = {}) {
+function buildCategoriesFromInput(rawCategories = {}) {
   const categories = {};
   for (const { key } of MEDICINE_CATEGORIES) {
     const raw = rawCategories[key];
@@ -45,14 +37,9 @@ export function buildCategoriesFromInput(rawCategories = {}, existingCategories 
       continue;
     }
     const qty = Math.max(0, Math.floor(Number(raw)));
-    const prev = existingCategories?.[key];
-    const currentlyOut =
-      prev && typeof prev.totalQty === "number" && typeof prev.availableQty === "number"
-        ? Math.max(0, prev.totalQty - prev.availableQty)
-        : 0;
     categories[key] = {
       availableQty: qty,
-      totalQty: qty + currentlyOut,
+      totalQty: qty,
     };
   }
   return categories;
@@ -83,14 +70,7 @@ export function addItem({ name, description = "", categories: rawCategories = {}
   });
 }
 
-export function updateItem(id, changes) {
-  return updateDoc(doc(db, "items", id), {
-    ...changes,
-    updatedAt: serverTimestamp(),
-  });
-}
-
-// Deactivate instead of deleting, so old slips still make sense.
+// Toggle whether a medicine is active in stock views.
 export function setItemActive(id, active) {
   return updateDoc(doc(db, "items", id), {
     active,
@@ -114,11 +94,9 @@ export function adjustCategoryStock(itemId, category, delta) {
   });
 }
 
-// Manually edit a medicine's name, detailed description, and per-category quantities.
-// Setting a category value updates its available quantity directly while preserving
-// any units currently released/borrowed in totalQty.
+// Update a medicine's name, detailed description, and per-category quantities.
 export function editItem(item, { name, description = "", categories: rawCategories = {} }) {
-  const categories = buildCategoriesFromInput(rawCategories, item.categories || {});
+  const categories = buildCategoriesFromInput(rawCategories);
   const { totalQty, availableQty } = summarizeCategories(categories);
   return updateDoc(doc(db, "items", item.id), {
     name: name.trim(),

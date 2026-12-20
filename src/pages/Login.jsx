@@ -90,8 +90,8 @@ export default function Login() {
         <h1>{isSignUp ? "Create an account" : "Welcome back"}</h1>
         <p class="subtitle">
           {isSignUp
-            ? "Sign up to borrow or manage inventory"
-            : "Sign in to borrow or manage inventory"}
+            ? "Sign up to view or manage medicine inventory"
+            : "Sign in to view or manage medicine inventory"}
         </p>
 
         {error && <p class="error-msg" role="alert">{error}</p>}
